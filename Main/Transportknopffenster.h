@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Displays.h"
+#include "../GUI/Displays.h"
+
 // #include "MIDIDaten/Markierer.h"
 // #include "Pythdef.def"
 

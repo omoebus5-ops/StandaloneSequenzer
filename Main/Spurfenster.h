@@ -2,6 +2,8 @@
 
 #include "Editorfenster.h"
 
+#include "Spurumgebung.h"
+
 /*
 
 #ifndef SPURFENSTER_H
@@ -14,7 +16,6 @@
 #include "Taktleiste.h"
 
 #include "Spurliste.h"
-#include "Spurumgebung.h"
 #include "Spurmenue.h"
 #include "Spurfensteranimation.h"
  
@@ -32,12 +33,41 @@
 
 */
 
-class Spurfenster : public Taktrahmenfenster, public Display
+class Spurfenster : public Mehrspureditor, public Display
 {
 protected:
+	Spureditorauswahl* MeineWerkzeuge;
+
+	int Mausmodus;
+	int Snap;
+	int Zeichenevent;
+	POINT ListeOrigin;
+	int Listenbreite;
+	int Listenhoehe;
+	int Startzeile;
+	int Endzeile;
+	int Spurhoehe; // 10 Minimum
+	int Einfuegetick;
+	HMENU MeinMenue;
+	HMENU Ereignismenue;
+
+	Viereck Displayviereck;
+	Viereck Listenviereck;
+	Viereck Infoviereck;
+	Viereck Werkzeugkasten;
+	Viereck Mausmodikasten;
+	Viereck Aufloesungskasten;
+	Viereck Ereigniskasten;
+
 public:
 	Spurfenster(HINSTANCE);
 	virtual ~Spurfenster();
+
+	void Display_anpassen(RECT*);
+	void planen();
+	void zeichnen();
+
+	virtual void On_Paint(HDC) override;
 };
 
 	/*
@@ -54,28 +84,7 @@ public:
 		Spurfensteranimator*		MeinAnimator;
 		Partinfo*               	MeineInfo;
 		Spurliste*               	MeineListe;
-		
-		int Mausmodus;
-		int Snap;
-		int Zeichenevent;
-		POINT ListeOrigin;
-		int Listenbreite;
-		int Listenhoehe;
-		int Startzeile;
-		int Endzeile;
-		int Spurhoehe; // 10 Minimum
-		int Einfuegetick;
-		HMENU MeinMenue;
-		HMENU Ereignismenue;
-		
-        Viereck* Displayviereck;
-        Viereck* Listenviereck;
-        Viereck* Infoviereck;
-        Viereck* Werkzeugkasten;
-        Viereck* Mausmodikasten;
-        Viereck* Aufloesungskasten;
-        Viereck* Ereigniskasten;
-        
+		        
         Pythonruf DerPythonruf;
         char IOArrayname[256];
         

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Displays.h"
+#include "../GUI/Displays.h"
 
 #include "../Daten/ALE-Ausgabe.h"
 

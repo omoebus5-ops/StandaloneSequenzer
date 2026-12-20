@@ -1,5 +1,7 @@
 #pragma once 
 
+#include "../GUI/Menueknopf.h"
+
 #include "Editorfenster.h"
 #include "Listendisplay.h"
 
@@ -53,10 +55,10 @@ private:
 	const int Tickanzeigenbreite	= 150;
 
 private:
-	Listenwerkzeuge* MeineWerkzeuge;
-	Tickanzeige* DieTickanzeige;
-	Listendisplay* MeinDisplay;
-	Menueknopf* DieTypauswahl;
+	Listenwerkzeuge*	MeineWerkzeuge;
+	Tickanzeige*		DieTickanzeige;
+	Listendisplay*		MeinDisplay;
+	Menueknopf*			DieTypauswahl;
 
 	Viereck Werkzeugviereck;
 	Viereck Displayviereck;
@@ -95,6 +97,8 @@ public:
 	virtual void On_Paint(HDC) override;
 
 	virtual void OnLeftDown() override;
+	virtual void OnRightDown() override;
+
 
 };
 

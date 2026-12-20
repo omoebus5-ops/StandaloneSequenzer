@@ -2,6 +2,54 @@
 
 #include "Listendisplay.h"
 
+Listendisplay::Listendisplay()
+{
+	DerTimeSigDialog = new TimeSigDialog();
+	DerTimeSigDialog->initialisieren_und_verknuepfen(this);
+}
+
+Listendisplay::~Listendisplay()
+{
+	delete DerTimeSigDialog;
+}
+
+/*
+
+@implementation Listendisplay : MIDIListe
+- (id)init : (HDC)dc
+{
+	if (!(self = [super init : dc])) return nil;
+	Echtzeit = NO;
+
+	Class class;
+
+	[DerTimeSigDialog initialisieren_und_verknuepfen : self] ;
+	[DerKeySigDialog initialisieren_und_verknuepfen : self] ;
+	[DerTempoDialog initialisieren_und_verknuepfen : self] ;
+	[DerTastendruckDialog initialisieren_und_verknuepfen : self] ;
+	[DerControllerDialog initialisieren_und_verknuepfen : self] ;
+	[DerProgrammDialog initialisieren_und_verknuepfen : self] ;
+	[DerKanaldruckDialog initialisieren_und_verknuepfen : self] ;
+	[DerPitchbendDialog initialisieren_und_verknuepfen : self] ;
+	[DerNotenDialog initialisieren_und_verknuepfen : self] ;
+
+	[self obj_create : &DieTexteingabe : "Texteingabe"] ;
+	[DieTexteingabe verknuepfen : DasListenfenster] ;
+
+	///------------------------[self zuruecksetzen];
+
+	KeyOn_ist_Note = YES;
+	Zeit_in_Ticks = YES;
+	Auditionszeile = 0;
+
+	//Tiptext = Luatipp(0, "Listendisplaytipp");
+
+	return self;
+};
+
+
+*/
+
 void Listendisplay::zeichne_Hintergrund(Graphics* graphics)
 {
 	Pen			linienPen(this->ermittle_Linienfarbe());
@@ -174,74 +222,6 @@ extern Befehlscallback Spurbefehl;
 };
 @end
 
-@implementation Listendisplay : MIDIListe
-- (id)init : (HDC)dc
-{
-	if (!(self = [super init : dc])) return nil;
-	Echtzeit = NO;
-
-	Class class;
-
-	class = (Class)objc_getClass("TimeSigDialog");
-	assert(class);
-	DerTimeSigDialog = (id)class_createInstance(class, 0);
-
-	class = (Class)objc_getClass("KeySigDialog");
-	assert(class);
-	DerKeySigDialog = (id)class_createInstance(class, 0);
-
-	class = (Class)objc_getClass("TempoDialog");
-	assert(class);
-	DerTempoDialog = (id)class_createInstance(class, 0);
-
-	class = (Class)objc_getClass("TastendruckDialog");
-	assert(class);
-	DerTastendruckDialog = (id)class_createInstance(class, 0);
-
-	class = (Class)objc_getClass("ControllerDialog");
-	assert(class);
-	DerControllerDialog = (id)class_createInstance(class, 0);
-
-	class = (Class)objc_getClass("ProgrammDialog");
-	assert(class);
-	DerProgrammDialog = (id)class_createInstance(class, 0);
-
-	class = (Class)objc_getClass("KanaldruckDialog");
-	assert(class);
-	DerKanaldruckDialog = (id)class_createInstance(class, 0);
-
-	class = (Class)objc_getClass("PitchbendDialog");
-	assert(class);
-	DerPitchbendDialog = (id)class_createInstance(class, 0);
-
-	class = (Class)objc_getClass("NotenDialog");
-	assert(class);
-	DerNotenDialog = (id)class_createInstance(class, 0);
-	assert(DerNotenDialog);
-
-	[DerTimeSigDialog initialisieren_und_verknuepfen : self] ;
-	[DerKeySigDialog initialisieren_und_verknuepfen : self] ;
-	[DerTempoDialog initialisieren_und_verknuepfen : self] ;
-	[DerTastendruckDialog initialisieren_und_verknuepfen : self] ;
-	[DerControllerDialog initialisieren_und_verknuepfen : self] ;
-	[DerProgrammDialog initialisieren_und_verknuepfen : self] ;
-	[DerKanaldruckDialog initialisieren_und_verknuepfen : self] ;
-	[DerPitchbendDialog initialisieren_und_verknuepfen : self] ;
-	[DerNotenDialog initialisieren_und_verknuepfen : self] ;
-
-	[self obj_create : &DieTexteingabe : "Texteingabe"] ;
-	[DieTexteingabe verknuepfen : DasListenfenster] ;
-
-	///------------------------[self zuruecksetzen];
-
-	KeyOn_ist_Note = YES;
-	Zeit_in_Ticks = YES;
-	Auditionszeile = 0;
-
-	//Tiptext = Luatipp(0, "Listendisplaytipp");
-
-	return self;
-};
 -(void)Iteratoren_erzeugen
 {
 	Mseciterator = neue_Millisekundeniteration(0);
@@ -363,6 +343,16 @@ extern Befehlscallback Spurbefehl;
 		}
 	}
 };
+
+*/
+void Listendisplay::Maus_unten_rechts(HWND parenthandle, int x, int y)
+{
+	DerTimeSigDialog->StarteMitHandle(parenthandle);
+	DerTimeSigDialog->zeigen();
+}
+
+/*
+
 -(void)OnRightDown: (int)x : (int)y
 {
 	geklickter_Index = maxmin(0, 99, (y - UEBERSCHRIFT) / Zeilenhoehe);
@@ -497,6 +487,16 @@ extern Befehlscallback Spurbefehl;
 	MeinGeoinfo.gesamt = 20 + ALEs_abzaehlen((ALE*)ermittle_ALEZeiger(dargestellte_Spur), ermittle_ALELaenge(dargestellte_Spur), (char*)DasFilter);
 	return &MeinGeoinfo;
 };
+
+*/
+
+void Listendisplay::kommandiere(int p1, int p2, int p3, int p4)
+{
+
+}
+
+/*
+
 -(void)kommandiere: (int)p1 : (int)p2 : (int)p3 : (int)p4
 {
 	int w1, w2, w3, neuer_Kanal, neue_Taste, neue_Velo, neue_Laenge, neue_Flags, neue_Botschaft, neue_Info;

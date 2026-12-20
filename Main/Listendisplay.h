@@ -5,10 +5,11 @@
 using namespace Gdiplus;
 
 #include "ALE-Liste.h"
+#include "Editorfenster.h"
 
 #include "../Daten/Daten-Library.h"
 
-class Listendisplay : public ALEListe
+class Listendisplay : public ALEListe, public Kommandant
 {
 private:
     int dargestellte_Spur = 0;
@@ -20,7 +21,21 @@ private:
     int Starttick = 0;
     int Endtick = 0;
 
+    TimeSigDialog* DerTimeSigDialog;
+    KeySigDialog* DerKeySigDialog;
+    TempoDialog* DerTempoDialog;
+    // TastendruckDialog* DerTastendruckDialog;
+    // ControllerDialog* DerControllerDialog;
+    // ProgrammDialog* DerProgrammDialog;
+    // KanaldruckDialog* DerKanaldruckDialog;
+    // PitchbendDialog* DerPitchbendDialog;
+    // Texteingabe* DieTexteingabe;
+    // NotenDialog* DerNotenDialog;
+
 public:
+    Listendisplay(); 
+    virtual ~Listendisplay();
+
     void zeichne_Hintergrund(Graphics*);
 
     void planen()
@@ -32,6 +47,12 @@ public:
     void auf_Starteintrag_aktualisieren(Graphics*);
 
     void zeichnen(Graphics*);
+
+    void Maus_unten_rechts(HWND, int, int);
+
+    // aus 'Kommandant' .....
+    virtual void kommandiere(int, int, int, int);
+
 };
 
 /*
@@ -59,16 +80,6 @@ public:
         int geklickter_Index;
         int Auditionszeile;
         int alte_Botschaft;
-        TimeSigDialog*		DerTimeSigDialog;
-        KeySigDialog*		DerKeySigDialog;
-        TempoDialog* 		DerTempoDialog;
-        TastendruckDialog* 	DerTastendruckDialog;
-        ControllerDialog* 	DerControllerDialog;
-        ProgrammDialog* 	DerProgrammDialog;
-        KanaldruckDialog* 	DerKanaldruckDialog;
-        PitchbendDialog* 	DerPitchbendDialog;
-        Texteingabe* 		DieTexteingabe;
-        NotenDialog* 		DerNotenDialog;
         BOOL				Zeit_in_Ticks;
         void*				Mseciterator;
         Geoinfo             MeinGeoinfo;

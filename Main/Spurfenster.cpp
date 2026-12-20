@@ -6,15 +6,125 @@
 // 
 // -----------------------------------------------------------
 
+#include "../GUI/Menueknopf.h"
+
+#include "Editorfenster.h"
+
 #include "Spurfenster.h"
 
 Spurfenster::Spurfenster(HINSTANCE hInstance)
 {
+	MeineWerkzeuge = new Spureditorauswahl(hInstance);
 }
 
 Spurfenster::~Spurfenster()
 {
+	if (MeineWerkzeuge) delete MeineWerkzeuge;
 }
+
+void Spurfenster::Display_anpassen(RECT* r)
+{
+	Display::neue_Grenzen(r);
+
+	int Werkzeuge_Hoehe = 44;
+
+	int ww = (int) (MeineGrenzen->Width() / 5 * 3);
+	int wwm = Width - ww;
+
+	RECT r0 = { (int) MeineGrenzen->Left(), (int) MeineGrenzen->Top(), (int) MeineGrenzen->Left() + ww, (int) MeineGrenzen->Top() + Werkzeuge_Hoehe };
+	Werkzeugkasten.SetRect(&r0);
+
+	MeineWerkzeuge->neue_Grenzen(Werkzeugkasten.GetRect());
+
+	/*
+	-(void)On_Size: (int)w
+	{
+		if (Width > 0)
+		{
+			int ww = Width / 5 * 3;
+			int wwm = Width - ww;
+			RECT r0 = { DisplayOrigin.x, DisplayOrigin.y, DisplayOrigin.x + ww, DisplayOrigin.y + Werkzeuge_Hoehe };
+			[Werkzeugkasten SetRect : &r0] ;
+			[MeineWerkzeuge neue_Grenzen : [Werkzeugkasten GetRect] ] ;
+			[MeineWerkzeuge planen] ;
+			[Werkzeugkasten verschirme : [Parent GetHandle] ] ;
+			[Werkzeugkasten entschirme : hWnd] ;
+
+			RECT r1a = { r0.right, DisplayOrigin.y, r0.right + wwm / 3, DisplayOrigin.y + Werkzeuge_Hoehe };
+			[Mausmodikasten SetRect : &r1a] ;
+			[DieMausmodiwahl neue_Grenzen : [Mausmodikasten GetRect] ] ;
+			[Mausmodikasten verschirme : [Parent GetHandle] ] ;
+			[Mausmodikasten entschirme : hWnd] ;
+			{
+				SIZE sz = { [Mausmodikasten Width] ,[Mausmodikasten Height] };
+				[DieMausmodiwahl SetSize : &sz] ;
+				if ([DieMausmodiwahl GetHandle])[DieMausmodiwahl Move : [Mausmodikasten Left] : [Mausmodikasten Top] : sz.cx : sz.cy];
+			}
+			RECT r1b = { r1a.right, DisplayOrigin.y, r1a.right + wwm / 3, DisplayOrigin.y + Werkzeuge_Hoehe };
+			[Aufloesungskasten SetRect : &r1b] ;
+			[DieAufloesungswahl neue_Grenzen : [Aufloesungskasten GetRect] ] ;
+			[Aufloesungskasten verschirme : [Parent GetHandle] ] ;
+			[Aufloesungskasten entschirme : hWnd] ;
+			{
+				SIZE sz = { [Aufloesungskasten Width] ,[Aufloesungskasten Height] };
+				[DieAufloesungswahl SetSize : &sz] ;
+				if ([DieAufloesungswahl GetHandle])[DieAufloesungswahl Move : [Aufloesungskasten Left] : [Aufloesungskasten Top] : sz.cx : sz.cy];
+			}
+			RECT r1c = { r1b.right, DisplayOrigin.y, DisplayOrigin.x + Width, DisplayOrigin.y + Werkzeuge_Hoehe };
+			[Ereigniskasten SetRect : &r1c] ;
+			[DieEreigniswahl neue_Grenzen : [Ereigniskasten GetRect] ] ;
+			[Ereigniskasten verschirme : [Parent GetHandle] ] ;
+			[Ereigniskasten entschirme : hWnd] ;
+			{
+				SIZE sz = { [Ereigniskasten Width] ,[Ereigniskasten Height] };
+				[DieEreigniswahl SetSize : &sz] ;
+				if ([DieEreigniswahl GetHandle])[DieEreigniswahl Move : [Ereigniskasten Left] : [Ereigniskasten Top] : sz.cx : sz.cy];
+			}
+
+			int dym = Werkzeuge_Hoehe + ZEITLEISTEHOEHE + TAKTLEISTEHOEHE;
+			int dy1 = dym + DisplayOrigin.y;
+
+			[Infoviereck SetRect : DisplayOrigin.x : DisplayOrigin.y + Werkzeuge_Hoehe : DisplayOrigin.x + Width / 3 : dy1] ;
+			[MeineInfo neue_Grenzen : [Infoviereck GetRect] ] ;
+			[Infoviereck verschirme : [Parent GetHandle] ] ;
+			[Infoviereck entschirme : hWnd] ;
+
+			[Listenviereck SetRect : DisplayOrigin.x : dy1 : DisplayOrigin.x + Width / 3 : DisplayOrigin.y + Height] ;
+			[MeineListe neue_Grenzen : [Listenviereck GetRect] ] ;
+			[Listenviereck verschirme : [Parent GetHandle] ] ;
+			[Listenviereck entschirme : hWnd] ;
+
+			[Displayviereck SetRect : DisplayOrigin.x + Width / 3 : dy1 : DisplayOrigin.x + Width : DisplayOrigin.y + Height] ;
+			[MeinDisplay neue_Grenzen : [Displayviereck GetRect] ] ;
+			[Displayviereck verschirme : [Parent GetHandle] ] ;
+			[Displayviereck entschirme : hWnd] ;
+
+			[MeineInfo planen] ;
+			[MeineListe planen] ;
+
+			if (Msecrect)[self Zeitleisten_neu_begrenzen];
+		}
+
+		*/
+}
+
+void Spurfenster::planen()
+{
+	MeineWerkzeuge->planen();
+}
+
+void Spurfenster::zeichnen()
+{
+	Graphics graphics(memDC);
+	MeineWerkzeuge->zeichnen(&graphics);
+}
+
+void Spurfenster::On_Paint(HDC dc)
+{
+	this->zeichnen();
+	__super::On_Paint(dc);
+}
+
 
 /*
 
@@ -289,77 +399,6 @@ extern Parthandler* DerParthandler;
 };
 -(void)bemesse_Subfenster
 {
-};
--(void)planen
-{
-};
--(void)On_Size: (int)w
-{
-	if (Width > 0)
-	{
-		int ww = Width / 5 * 3;
-		int wwm = Width - ww;
-		RECT r0 = { DisplayOrigin.x, DisplayOrigin.y, DisplayOrigin.x + ww, DisplayOrigin.y + Werkzeuge_Hoehe };
-		[Werkzeugkasten SetRect : &r0] ;
-		[MeineWerkzeuge neue_Grenzen : [Werkzeugkasten GetRect] ] ;
-		[MeineWerkzeuge planen] ;
-		[Werkzeugkasten verschirme : [Parent GetHandle] ] ;
-		[Werkzeugkasten entschirme : hWnd] ;
-
-		RECT r1a = { r0.right, DisplayOrigin.y, r0.right + wwm / 3, DisplayOrigin.y + Werkzeuge_Hoehe };
-		[Mausmodikasten SetRect : &r1a] ;
-		[DieMausmodiwahl neue_Grenzen : [Mausmodikasten GetRect] ] ;
-		[Mausmodikasten verschirme : [Parent GetHandle] ] ;
-		[Mausmodikasten entschirme : hWnd] ;
-		{
-			SIZE sz = { [Mausmodikasten Width] ,[Mausmodikasten Height] };
-			[DieMausmodiwahl SetSize : &sz] ;
-			if ([DieMausmodiwahl GetHandle])[DieMausmodiwahl Move : [Mausmodikasten Left] : [Mausmodikasten Top] : sz.cx : sz.cy];
-		}
-		RECT r1b = { r1a.right, DisplayOrigin.y, r1a.right + wwm / 3, DisplayOrigin.y + Werkzeuge_Hoehe };
-		[Aufloesungskasten SetRect : &r1b] ;
-		[DieAufloesungswahl neue_Grenzen : [Aufloesungskasten GetRect] ] ;
-		[Aufloesungskasten verschirme : [Parent GetHandle] ] ;
-		[Aufloesungskasten entschirme : hWnd] ;
-		{
-			SIZE sz = { [Aufloesungskasten Width] ,[Aufloesungskasten Height] };
-			[DieAufloesungswahl SetSize : &sz] ;
-			if ([DieAufloesungswahl GetHandle])[DieAufloesungswahl Move : [Aufloesungskasten Left] : [Aufloesungskasten Top] : sz.cx : sz.cy];
-		}
-		RECT r1c = { r1b.right, DisplayOrigin.y, DisplayOrigin.x + Width, DisplayOrigin.y + Werkzeuge_Hoehe };
-		[Ereigniskasten SetRect : &r1c] ;
-		[DieEreigniswahl neue_Grenzen : [Ereigniskasten GetRect] ] ;
-		[Ereigniskasten verschirme : [Parent GetHandle] ] ;
-		[Ereigniskasten entschirme : hWnd] ;
-		{
-			SIZE sz = { [Ereigniskasten Width] ,[Ereigniskasten Height] };
-			[DieEreigniswahl SetSize : &sz] ;
-			if ([DieEreigniswahl GetHandle])[DieEreigniswahl Move : [Ereigniskasten Left] : [Ereigniskasten Top] : sz.cx : sz.cy];
-		}
-
-		int dym = Werkzeuge_Hoehe + ZEITLEISTEHOEHE + TAKTLEISTEHOEHE;
-		int dy1 = dym + DisplayOrigin.y;
-
-		[Infoviereck SetRect : DisplayOrigin.x : DisplayOrigin.y + Werkzeuge_Hoehe : DisplayOrigin.x + Width / 3 : dy1] ;
-		[MeineInfo neue_Grenzen : [Infoviereck GetRect] ] ;
-		[Infoviereck verschirme : [Parent GetHandle] ] ;
-		[Infoviereck entschirme : hWnd] ;
-
-		[Listenviereck SetRect : DisplayOrigin.x : dy1 : DisplayOrigin.x + Width / 3 : DisplayOrigin.y + Height] ;
-		[MeineListe neue_Grenzen : [Listenviereck GetRect] ] ;
-		[Listenviereck verschirme : [Parent GetHandle] ] ;
-		[Listenviereck entschirme : hWnd] ;
-
-		[Displayviereck SetRect : DisplayOrigin.x + Width / 3 : dy1 : DisplayOrigin.x + Width : DisplayOrigin.y + Height] ;
-		[MeinDisplay neue_Grenzen : [Displayviereck GetRect] ] ;
-		[Displayviereck verschirme : [Parent GetHandle] ] ;
-		[Displayviereck entschirme : hWnd] ;
-
-		[MeineInfo planen] ;
-		[MeineListe planen] ;
-
-		if (Msecrect)[self Zeitleisten_neu_begrenzen];
-	}
 };
 -(int)aktualisieren: (int)Position : (int)laueft_die_Wiedergabe
 {

@@ -4,31 +4,15 @@
 #include <gdiplus.h>
 using namespace Gdiplus;
 
-#include "Windows.h"
-#include "Displays.h"
+#include "../GUI/Windows.h"
+#include "../GUI/Displays.h"
+#include "../GUI/Farben.h"
+#include "../GUI/Panel.h"
 
-class Menueknopf
-{
-protected:
-	Display* MeinDisplay;
-	// const char* Tiptext;
+#define ZEITLEISTEHOEHE 30
+#define TAKTLEISTEHOEHE 70 
 
-public:
-	Menueknopf();
-	virtual ~Menueknopf();
-
-	void neue_Grenzen(RectF*);
-	void zeichnen(Graphics*, const WCHAR*);
-};
-
-class Menueanzeige : public Child_Window
-{
-	// Display * MeinDisplay;
-};
-// - (id)init : (HDC)dspdc;
-// -(void)neue_Grenzen: (RECT*)r0;
-// -(void)zeichnen: (const char*)c;
-// @end
+#define MAXKUGELN 256
 
 class Editordisplay : public Display
 {
@@ -58,12 +42,16 @@ class Editorsubfenster: public Editordisplay
 #include "Msecleiste.h"
 #include "Taktleiste.h"
 
-#define ZEITLEISTEHOEHE 30
-#define TAKTLEISTEHOEHE 70 
+*/
+
+/*
 extern RECT Msecleistenrect;
 extern RECT Taktleistenrect;
-extern Msecleiste* MeineMsecleiste;
-extern Taktleiste* MeineTaktleiste;
+extern Msecleiste* MeineMsecleiste = nullptr;
+extern Taktleiste* MeineTaktleiste = nullptr;
+*/
+
+/*
 
 typedef int CALLBACK (*Pythonruf) (int, int, int, int);
 
@@ -86,16 +74,16 @@ typedef int CALLBACK (*Pythonruf) (int, int, int, int);
 - (void) planen;
 - (void) zeichnen;
 @end
+*/
+class Msecrahmen :public Child_Window
+{
+};
 
-@interface Msecrahmen : Child_Window
-    {
-    }
-@end
+class Taktrahmen : public Child_Window
+{
+};
 
-@interface Taktrahmen : Child_Window
-    {
-    }
-@end
+/*
 
 @interface Absolutrahmenfenster : Rahmenfenster
     {
@@ -113,6 +101,13 @@ typedef int CALLBACK (*Pythonruf) (int, int, int, int);
 
 class Taktrahmenfenster : public Rahmenfenster
 {
+protected:
+	Msecrahmen* MeinMsecrahmen;
+	Taktrahmen* MeinTaktrahmen;
+	Viereck Msecrect;
+	Viereck Taktrect;
+public:
+    // void zeichne_Leisten(Graphics*);
 
 };
 
@@ -127,10 +122,25 @@ class Taktrahmenfenster : public Rahmenfenster
     }
 - (void) Zeitleisten_neu_begrenzen;
 - (void) UpdateLeisten;
-- (void) RefreshLeisten;
 - (void) Zeitleisten_ausschalten;
 - (Viereck*) GetDisplayviereck;
 @end
+
+
+*/
+
+class Einzelspureditor : public Taktrahmenfenster
+{
+};
+
+class Mehrspureditor : public Taktrahmenfenster
+{
+public:
+	// virtual void zeichne_Titel() override;
+};
+
+
+/*
 
 @interface Einzelspureditor : Taktrahmenfenster
 - (void) zeichne_Titel;
@@ -232,772 +242,490 @@ typedef struct
 
 */
 
-class GUIFaerber
+class Zeitleiste : public Display
 {
+protected:
+	int Strichlaenge;
+	int vorletzter_Strich, letzter_Strich;
+	int vorletzter_Frame, letzter_Frame;
+	Color Rahmenfarbe = ZEITRAHMENFARBE;
+};
+
+/*
+
+#ifndef ZEITLEISTE_H
+#define ZEITLEISTE_H
+
+#include "../Grafik/Displayfenster.h"
+#include "../Grafik/Colors.h"
+
+    @interface Zeitleiste : Display
+    {
+        int Strichlaenge;
+        int vorletzter_Strich, letzter_Strich;
+        int vorletzter_Frame, letzter_Frame;
+        ColorObject* Rahmenfarbe;
+    }
+    - (id)init: (HDC)dc;
+    // - (void) MaxSize: (WINSIZE*) s;
+    @end
+
+*/
+
+class Msecleiste : public Zeitleiste
+{
+
+};
+
+/*
+#ifndef MSECLEISTE_H
+#define MSECLEISTE_H
+
+#include "Zeitleiste.h"
+#include "Absolutzeitfenster.h"
+#include "Markierer.h"
+
+@interface Msecleiste : Zeitleiste
+{
+    int Frameabstand;
+    Absolutzeitfenster* r;
+    long long letzter_Mausframe;
+    Markierer* MeinMarkierer;
+}
+- (id)init: (HDC)dc : (HWND)hWnd;
+-(void)verknuepfen: (Absolutzeitfenster*)r0;
+-(void)zeichnen;
+-(void)zeichne_Framemarkierung: (long long)s;
+-(void)Lokatoren_nach_vorne;
+-(void)Lokatoren_nach_hinten;
+@end
+
+int Kommando_an_Msecleiste_senden(int n, int par1, int par2);
+*/
+
+class Taktzeitdisplay;
+class TimeSigDialog;
+class KeySigDialog;
+class TempoDialog;
+
+class Taktleiste : public Zeitleiste, public Kommandant
+{
+protected:
+    Viereck Taktviereck;
+    Viereck Taktwechselviereck;
+    Taktzeitdisplay* DasDisplay = nullptr;
+    BOOL valide_Bitmap;
+    HDC hdcMem;
+    HBITMAP hbm;
+    int letzte_Markierung;
+    int letzter_Taktwechselvermerk;
+    long long letzter_Mausframe;
+    int letzter_Maustick;
+    TimeSigDialog* DerTimeSigDialog = nullptr;
+    KeySigDialog* DerKeySigDialog = nullptr;
+    TempoDialog* DerTempoDialog = nullptr;
+    int Anzahl_Hauptkugeln;
+    int Hkx[MAXKUGELN];
+    int Anzahl_Nebenkugeln;
+    int Nkx[MAXKUGELN];
+
 public:
-	COLORREF Hintergrund;
+    Taktleiste(Taktzeitdisplay*);
+    virtual ~Taktleiste();
+
+    void neue_Grenzen(RectF*);
+
+    void zeichne_Hauptstrich(Graphics*, int);
+    void zeichne_Nebenstrich(Graphics*, int);
+    void zeichne_Taktstriche(Graphics*);
+    void zeichne_Markierungen(Graphics*);
+
+    void zeichne_Rahmen(Graphics*);
+
+    void zeichnen(Graphics*);
+
+    virtual void kommandiere(int p1, int p2, int p3, int p4) override;
 };
 
 /*
+#ifndef TAKTLEISTE_H
+#define TAKTLEISTE_H
 
-@interface GUIFaerber : Object
-    {
-        ColorObject* Hintergrund;
-        ColorObject* Linien;
-        ColorObject* Linien2a;
-        ColorObject* Linien2b;
-        ColorObject* Linien2c;
-        ColorObject* Raster;
-        ColorObject* Textfarbe;
-        ColorObject* Marker1;
-        ColorObject* Marker2;
-        ColorObject* Hintergrundtext;
-    }
-- (id) init;
-- (ColorObject*) Hintergrund;
-- (ColorObject*) Linien;
-- (ColorObject*) Linien2a;
-- (ColorObject*) Linien2b;
-- (ColorObject*) Linien2c;
-- (ColorObject*) Raster;
-- (ColorObject*) Textfarbe;
-- (ColorObject*) Marker1;
-- (ColorObject*) Marker2;
-- (ColorObject*) Hintergrundtext;
+#include "Zeitleiste.h"
+#include "Taktzeitfenster.h"
+#include "../MIDIDaten/MIDI-Editor-Dialoge.h"
+
+- (id)init: (HDC)dc;
+-(void)verknuepfen: (Taktzeitfenster*)r0;
+-(void)zeichne_Positionsmarkierung: (int)d;
+-(void)loesche_Positionsmarkierung;
+-(void)zeichne_Taktstriche;
+//- (void) Taktversetzung: (int) Polaritaet;
 @end
 
-extern GUIFaerber* DerFaerber;
-
-extern int letzte_Parameternummer;
-extern int letzte_Komponentennummer;
-extern PLUGHANDLE letztes_Pluginobjekt;
+int Kommando_an_Taktleiste_senden(int n, int par1, int par2);
 
 */
 
-class GUISchneiderei;
-class Parameter;
-
-class GUIElement : public Viereck
+class Absolutzeitdisplay : public Display
 {
+protected:
+    long long Startframe;
+    int Schrittweite;
+    // DATAHANDLE Audiodatenobjekt;
+    float sr_khz;
+    int Samples[2];
+    int yLMin;
+    int yLMax;
+    int yLAvg;
+    int yRMin;
+    int yRMax;
+    int yRAvg;
+    float VZoom;
+    int X_Start;
+    int X_Ende;
+    int Y_Mitte;
 };
 
 /*
+#ifndef ABSOLUTZEITFENSTER_H
+#define ABSOLUTZEITFENSTER_H
 
-@interface GUIElement : Viereck
-    {
-        GUISchneiderei* MeineSchneiderei;
-        Parameter* MeinParameter;
-        Regler* MeinRegler;
-        int Kastenbreite;
-        int Kastenhoehe;
-        int Kaesten_horizontal;
-        int Kaesten_vertikal;
-        Viereck* Pfeile[6];
-        Viereck* Schrift_oben;
-        Viereck* Schrift_unten;
-        Viereck* gerastert;
-        POINT Mittelpunkt;
-        PLUGHANDLE Pluginobjekt;
-        int Komponentennummer;
-        int Parameternummer;
-        HWND Handle_des_Parentfensters;
-        Uebersetzer ue;
-        COLORREF gColor1;
-        COLORREF gColor2;
-        char Tiptext[256];
-        //TooltipInfo tipInfo;
-        Viereck* Nullsymbol;
-        int CommandOffset;
-    }
-- (BOOL) bin_Listenelement;
-- (void) setze_IDs: (int) prn: (int) kn: (PLUGHANDLE) pln;
-- (void) setze_Parameter: (Parameter*) p;
-- (void) Uebersetzer: (Uebersetzer) ue0;
-- (int) Parameternummer;
-- (void) neuer_Umfang: (GUISchneiderei*) s;
-- (BOOL) enthaelt_Matrix;
-- (void) rastern: (int) nx: (int) ny;
-- (void) aufschalten: (int) x: (int) y;
-- (int) anwaehlen: (int) x: (int) y;
-- (void) beim_umschalten: (int) x: (int) y;
-- (void) merken;
-- (void) umschalten: (int) xoff: (int) yoff;
-- (void) verfolgen: (int) x: (int) y;
-- (void) auf_DC_zeichnen: (WinDC*) mdc: (int) x: (int) y;
-- (void) setze_Elternhandle: (HWND) h;
-- (int) reglerabhaengig_veraendern: (POINT*) diff;
-- (int) distanzabhaengig_veraendern: (int) x: (int) y: (float) delta;
-- (int) absolut_veraendern: (int) d;
-- (int) prozentual_veraendern: (float) f;
-- (void) setzen: (int) n;
-- (int) Reglerindex;
-- (int) Reglerwert: (int) idx;
-- (int) Matrizenindex;
-- (int) Matrizenwert: (int) idx;
-- (void) setze_Tipptext: (const char*) c;
-- (void) loesche_Tipp;
-- (void) neue_Tiptextversetzung: (int) Versetzung;
-
-// :M setze_Wert: ( n -- ) setze_Wert: [ MeinParameter ] ;M \ Listenelemente müssen von außen verändert werde
-- (void) drucke_Raster: (WinDC*) mdc: (int) x: (int) y;
-// :M .Querstreben:        ( -- ) { dc \ -- }
-
-        // GELB LineColor: [ dc ]
-
-        // right: gerastert left: gerastert
-        // ?DO
-                // bottom: gerastert top: gerastert
-                // ?DO
-                        // j 1+ i Kastenhoehe + 1-  moveto: [ dc ]
-                        // j Kastenbreite + 1- i 1+ lineto: [ dc ]
-                // Kastenhoehe +LOOP
-        // Kastenbreite +LOOP
-
-        // ;M
-- (void) drucke_Markierung: (WinDC*) mdc: (int) idx;
-- (void) drucke_Ziffer: (WinDC*) mdc: (int) ix: (int) iy: (int) w;
-
-// :M .Flare:      ( -- ) { wert dc idx \ ix iy -- }
-        // idx Kästen_vertikal /mod to ix to iy
-        // left ix Kastenbreite * + 3 +
-        // top  iy Kastenhoehe  * + 6 +
-        // over Kastenbreite +
-        // over Kastenhoehe  + 1-
-        // SetRect: Ziffernviereck
-
-        // wert 0 <# [char] x hold # #>
-        // Ziffernviereck [ DT_CENTER DT_VCENTER or DT_SINGLELINE or ] literal
-        // DrawText: [ dc ]
-
-        // ;M
-
-// :M .Velo:       ( -- ) { wert dc idx \ ix iy -- }
-        // idx Kästen_vertikal /mod to ix to iy
-        // left ix Kastenbreite * + 3 +
-        // top  iy Kastenhoehe  * + 6 +
-        // over Kastenbreite +
-        // over Kastenhoehe  + 1-
-        // SetRect: Ziffernviereck
-
-        // wert
-        // CASE
-                // 1 OF s" ppp"    ENDOF
-                // 2 OF s" pp"    ENDOF
-                // 3 OF s" p"    ENDOF
-                // 4 OF s" mp"    ENDOF
-                // 5 OF s"  "    ENDOF
-                // 6 OF s" mf"    ENDOF
-                // 7 OF s" f"    ENDOF
-                // 8 OF s" ff"    ENDOF
-                // 9 OF s" fff"    ENDOF
-        // ENDCASE \ 0 <# # #> Ziffernviereck
-        // Ziffernviereck [ DT_CENTER DT_VCENTER or DT_SINGLELINE or ] literal
-        // DrawText: [ dc ]
-
-        // ;M
-
-// :M .Tonklasse:  ( -- ) { wert dc idx \ ix iy -- }
-        // idx Kästen_vertikal /mod to ix to iy
-        // left ix Kastenbreite * + 3 +
-        // top  iy Kastenhoehe  * + 6 +
-        // over Kastenbreite +
-        // over Kastenhoehe  + 1-
-        // SetRect: Ziffernviereck
-
-        // wert
-        // CASE
-                // 1  OF s" C  "    ENDOF
-                // 2  OF s" C# "    ENDOF
-                // 3  OF s" D  "    ENDOF
-                // 4  OF s" D# "    ENDOF
-                // 5  OF s" E  "    ENDOF
-                // 6  OF s" F  "    ENDOF
-                // 7  OF s" F# "    ENDOF
-                // 8  OF s" G  "    ENDOF
-                // 9  OF s" G# "    ENDOF
-                // 10 OF s" A  "    ENDOF
-                // 11 OF s" A# "    ENDOF
-                // 12 OF s" B  "    ENDOF
-        // ENDCASE \ 0 <# # #> Ziffernviereck
-        // Ziffernviereck [ DT_CENTER DT_VCENTER or DT_SINGLELINE or ] literal
-        // DrawText: [ dc ]
-// ;M
-- (void) drucke_Schieber: (WinDC*) mdc: (int) n: (int) idx: (int) x: (int) y;
-@end
-
-@interface Listenelement : GUIElement
-    {
-        HMENU MeinMenue;
-    }
-- (void) auf_DC_zeichnen: (WinDC*) mdc: (int) x: (int) y;
-- (int) neuregeln: (POINT*) diff;
-- (void) beim_umschalten: (int) xoff: (int) yoff;
-@end
-
-@interface Algoelement : Listenelement
-- (void) auf_DC_zeichnen: (WinDC*) mdc: (int) x: (int) y;
-@end
-
-@interface Zahlenelement : GUIElement
-- (void) auf_DC_zeichnen: (WinDC*) mdc: (int) x: (int) y;
-- (int) reglerabhaengig_veraendern: (POINT*) diff;
-- (int) distanzabhaengig_veraendern: (int) x: (int) y: (float) delta;
-- (int) absolut_veraendern: (int) d;
-- (int) prozentual_veraendern: (float) f;
-@end
-
-@interface VSTKontrolle : Zahlenelement
-- (void) auf_DC_zeichnen: (WinDC*) mdc;
-@end
-
-@interface Knopfmatrix : GUIElement
-- (void) auf_DC_zeichnen: (WinDC*) mdc: (int) x: (int) y;
-- (void) beim_umschalten: (int) xoff: (int) yoff;
-@end
-
-@interface unipolRegler : GUIElement
-- (void) auf_DC_zeichnen: (WinDC*) mdc: (int) x: (int) y;
-- (void) verfolgen: (int) x: (int) y;
-@end
-
-@interface bipolRegler : GUIElement
-- (void) auf_DC_zeichnen: (WinDC*) mdc: (int) x: (int) y;
-- (void) verfolgen: (int) x: (int) y;
-@end
-
-/ ***************************************************************************** /
-
-*/
-
-/*
-
-#ifndef PARAMETER_H
-#define PARAMETER_H
-
-#include "C:\MinGW\lib\gcc\mingw32\6.3.0\include\objc\Object.h"
-
-#include "GUIElement.h"
+#include "../Grafik/Displayfenster.h"
 #include "../../C-Includes/Typen.h"
 
-*/
-
-class beidseitig_verlinktes_Listenelement
+@interface Absolutzeitfenster : Display
 {
-protected:
-	beidseitig_verlinktes_Listenelement* Vorgaenger = nullptr;
-    beidseitig_verlinktes_Listenelement* Nachfolger = nullptr;
-
-public:
-	void vorwaerts_verbinden(beidseitig_verlinktes_Listenelement* x);
-	void rueckwaerts_verbinden(beidseitig_verlinktes_Listenelement* x);
-	void verbinden(beidseitig_verlinktes_Listenelement* x);
-	beidseitig_verlinktes_Listenelement* ermittle_Vorgaenger();
-	beidseitig_verlinktes_Listenelement* ermittle_Nachfolger();
-};
-
-/*
-
-@interface beidseitig_verlinktes_Listenelement : Object
-    {
-        id Vorgaenger;
-        id Nachfolger;
-    }
-- (void) vorwaerts_verbinden: (id) x;
-- (void) rueckwaerts_verbinden: (id) x;
-- (void) verbinden: (id) x;
-- (id) Vorgaenger;
-- (id) Nachfolger;
+    long long Startframe;
+    int Schrittweite;
+    DATAHANDLE Audiodatenobjekt;
+    float sr_khz;
+    int Samples[2];
+    int yLMin;
+    int yLMax;
+    int yLAvg;
+    int yRMin;
+    int yRMax;
+    int yRAvg;
+    float VZoom;
+    int X_Start;
+    int X_Ende;
+    int Y_Mitte;
+    ColorObject* lminCol;
+    ColorObject* lmaxCol;
+    ColorObject* lavgCol;
+    ColorObject* rminCol;
+    ColorObject* rmaxCol;
+    ColorObject* ravgCol;
+    Msecleiste* MeineMsecleiste;
+}
+- (id)init: (HDC)dc;
+-(void)setze_Audiodatenobjekt: (DATAHANDLE)v;
+-(DATAHANDLE)ermittle_Audiodatenobjekt;
+-(long long)ermittle_Startframe;
+-(void)setze_Startframe: (long long)s;
+-(long long)ermittle_Stoppframe;
+-(int)durch_Schrittweite: (long long)s;
+-(int)Frame_zu_Pixel: (long long)s;
+-(long long)Pixel_zu_Frame: (int)i;
+-(double)Frame_zu_Msec: (long long)s;
+-(long long)Msec_zu_Frame: (double)d;
+-(void)drucke_Samples: (short*)shortSamples : (int)numSamples : (int)xoff : (int)yoff;
+-(void)setze_Lokatorstart: (long long)s;
+-(void)setze_Lokatorstopp: (long long)s;
+-(void)loesche_Lokatoren;
+-(long long)ermittle_Lokatorstart;
+-(long long)ermittle_Lokatorstopp;
+-(void)Frameposition_versetzen: (long long)s;
+-(int)X_Start;
+-(int)X_Ende;
+-(void)setze_Msecleiste: (Msecleiste*)m;
 @end
 
-*/
-
-typedef const WCHAR* (*Stringermittlungsfunktion) (unsigned int, unsigned int);
-
-typedef struct
-{
-    const WCHAR* 	            Name;
-    int  			            Klasse;
-    int  			            Minimalwert;
-    int  			            Maximalwert;
-    const WCHAR* 	            Masseinheit;
-    int  			            Nachkommastellen;
-    int  			            Feldbreite;
-    int  			            Feldhoehe;
-    unsigned int	            Spezialflags;
-    Stringermittlungsfunktion   Funktion;
-    unsigned int	            Referenz1;
-    unsigned int	            Referenz2;
-    void*  	                    Kontext;
-} Paramstruct;
-
-
-class Parameter :public beidseitig_verlinktes_Listenelement
-{
-protected:
-	GUIElement* Bedienelement = nullptr;
-	Paramstruct p;
-	int Werte[64];
-	WCHAR Wert_als_Text[32];
-	int Defaultwert;
-};
-
-
-/*
-
-@interface Parameter : beidseitig_verlinktes_Listenelement
-    {
-        GUIElement* Bedienelement;
-        Param p;
-        int Werte[64];
-        char Wert_als_Text[32];
-        int Defaultwert;
-    }
-- (id) init;
-- (void) beladen: (Param) p0;
-- (void) Wertebereich: (int) o: (int) u;
-- (void) Dimensionen: (int) b: (int) h;
-- (void) Name: (const char*) c;
-- (void) Masseinheit: (const char*) c;
-- (void) Nachkomma: (int) n;
-- (void) Kontext: (PLUGHANDLE) v;
-- (void) Spezial: (unsigned int) u;
-- (void) Funktion: (Stringermittlungsfunktion) f;
-- (void) Referenz1: (unsigned int) u;
-- (void) Referenz2: (unsigned int) u;
-- (GUIElement*) Bedienelement;
-- (void) setze_Bedienelement: (GUIElement*) e;
-- (void) setze_Wert: (int) n;
-- (int) ermittle_Wert;
-- (Stringermittlungsfunktion) ermittle_Funktion;
-- (int*) Matrize;
-- (const char*) Werteausgabe;
-- (const char*) VSTStringausgabe;
-- (const char*) Name;
-- (int) Feldbreite;
-- (int) Feldhoehe;
-- (int) Maximalwert;
-- (int) Minimalwert;
-- (PLUGHANDLE) Kontext;
-- (int) Spezialflags;
-- (float) skaliert;
-- (int) skalieren: (float) f;
-- (void) kopiere_Matrix: (int*) mp;
-- (int) Matrizenindex: (int) x: (int) y;
-- (int) Matrizenwert: (int) idx;
-- (void) Matrizenwert_umschalten: (int) x: (int) y: (char) a;
-- (int) Reglerwert: (int) idx;
-- (void) Reglerwert_aendern: (int) idx: (int) n;
-- (void) setze_Wert: (int) n;
-- (void) setze_Defaultwert: (int) n;
-- (int) ermittle_Defaultwert;
-@end
-
-
-// :M Maßeinheit: ( -- n ) Maßeinheit ;M
-
-// :M Nachkomma: ( -- n ) Nachkomma ;M
-
-// :M Kontext: ( -- n ) Kontext ;M
-
-// :M Minimalwert: Minimum    ;M
-// :M Maximalwert: Maximum    ;M
-
-// :M umschalten: ( -- ) Wert @ 0= Wert ! ;M
-
-
-// :M Matrizenwert: ( x y -- b )
-                // Matrizenindex: self Wert + c@ ;M
-
-
-// ;Class
-
-
-/ ***************************************************************************** /
-
-#ifndef GUIFABRIK_H
-#define GUIFABRIK_H
-
-#include <windows.h>
-
-#include "C:\MinGW\lib\gcc\mingw32\6.3.0\include\objc\Object.h"
-
-#include "Parameter.h"
-#include "../Grafik/Window.h"
-
-*/
-
-class GUISchneiderei
-{
-protected:
-	int AnzahlZeilen;
-	int AnzahlSpalten;
-	int Zeile;
-	int Spalte;
-	Viereck Rahmen;
-	POINT Ursprung;
-	int Kastenbreite;
-	int Kastenhoehe;
-};
-
-/*
-
-@interface GUISchneiderei : Object
-    {
-        int AnzahlZeilen;
-        int AnzahlSpalten;
-        int Zeile;
-        int Spalte;
-        Viereck* Rahmen;
-        POINT Ursprung;
-        int Kastenbreite;
-        int Kastenhoehe;
-    }
-- (id) init;
-- (void) neu;
-- (void) Umfang: (RECT*) r;
-- (void) Aufteilung: (SIZE*) s;
-- (void) Rahmen: (RECT*) r;
-- (void) obere_Ecke: (POINT*) p;
-- (void) untere_Ecke: (POINT*) p;
-- (void) Fortschritt: (int) n;
-@end
-
-// :M Kastenbreite: Kastenbreite ;M
-// :M Kastenhoehe:  Kastenhoehe  ;M
-
-*/
-
-class GUIFabrik
-{
-protected:
-	Parameter* erster_Parameter = nullptr;
-	Parameter* letzter_Parameter = nullptr;
-	int CommandOffset = 0;
-};
-
-/*
-
-@interface GUIFabrik : Object
-    {
-        Parameter* erster_Parameter;
-        Parameter* letzter_Parameter;
-        int CommandOffset;
-    }
-- (id) init: (int) CmdOff;
-- (Parameter*) erster_Parameter;
-- (void) neu;
-- (void) beladen: (Param) p0;
-- (void) Wertebereich: (int) o: (int) u;
-- (void) Dimensionen: (int) b: (int) h;
-- (void) Name: (const char*) c;
-- (void) Masseinheit: (const char*) c;
-- (void) Nachkomma: (int) n;
-- (void) Kontext: (PLUGHANDLE) v;
-- (void) Spezial: (unsigned int) u;
-- (void) Funktion: (Stringermittlungsfunktion) f;
-- (void) Referenz1: (unsigned int) u;
-- (void) Referenz2: (unsigned int) u;
-- (void) Spezial: (unsigned int) u;
-- (void) abmessen: (GUISchneiderei*) s;
-- (void) anfertigen: (HWND) h: (int) prn: (int) kn: (PLUGHANDLE) pln;
-- (void) Tipptext: (const char*) c;
-- (void) Defaultwert: (int) n;
-- (void) Defaultmatrix: (int*) p;
-- (void) ausraeumen;
-- (void) Tips_versetzen: (int) Versetzung;
-- (void) Wert: (int) n;
-@end
-
-// :M Leseiterator_auf_Anfang:     ( -- )
-    // erster_Parameter
-    // IF
-        // erster_Parameter to letzter_Parameter
-    // THEN
-// ;M
-
-// :M Leseiterator_weiterschalten: ( -- )
-     // letzter_Parameter
-     // IF
-        // Nachfolger: letzter_Parameter to letzter_Parameter
-     // THEN
-// ;M
  */
 
-/*
+ /*
 
-/ ***************************************************************************** /
+ #ifndef MARKIERER_H
+ #define MARKIERER_H
 
-#ifndef BD_RAHMEN_H
-#define BD_RAHMEN_H
+ #include "C:\MinGW\lib\gcc\mingw32\6.3.0\include\objc\Object.h"
+ #include "../Grafik/Displayfenster.h"
 
-#include "C:\MinGW\lib\gcc\mingw32\6.3.0\include\objc\Object.h"
-#include "GUIFabrik.h"
-#include "GUIElement.h"
+ @interface Markierer : Object
+ {
+     HWND ParentHwnd;
+     BOOL valide_Bitmap;
+     HDC hdcMem;
+     HBITMAP hbm;
+     int letzte_Markierung;
+     ColorObject* Linien;
+     int Xbreite;
+     int Yhoehe;
+ }
+ - (id)init: (COLORREF)col : (HWND)hWnd;
+ -(void)auf_0;
+ -(void)zeichne: (Viereck*)v : (WinDC*)Dc : (int)sx;
+ -(void)setze_Hoehe: (int)h;
+ @end
 
-*/
+ @interface Quadmarkierer : Markierer
+ {
+     ColorObject * QuadLinien[4];
+ }
+ - (id)init : (COLORREF*)colors : (HWND)hWnd;
+ -(void)zeichne: (Viereck*)v : (WinDC*)Dc : (RECT*)r : (int)idx;
+ @end
 
-class GUIElementfenster
-{
-public:
-	// virtual WinDC* ermittle_WinDC() = 0;
-	virtual HWND GetHandle() = 0;
-	virtual void zeichnen() = 0;
-	virtual void neuer_Wert(int n, int w) = 0;
-	virtual void neuer_Gruppenreglerwert(int idx, int w) = 0;
-	virtual void neuer_Matrizenwert(int idx, int w) = 0;
-	virtual int GetOrigX() = 0;
-	virtual int GetOrigY() = 0;
-	virtual int GetScreenOffY() = 0;
-};
+ */
 
-/*
-
-@protocol GUIElementfenster
-- (WinDC*) ermittle_WinDC;
-- (HWND) GetHandle;
-// - (void) Maus_loslassen;
-- (void) zeichnen;
-- (void) neuer_Wert: (int) n: (int) w;
-- (void) neuer_Gruppenreglerwert: (int) idx: (int) w;
-- (void) neuer_Matrizenwert: (int) idx: (int) w;
-- (int) GetOrigX;
-- (int) GetOrigY;
-- (int) GetScreenOffY;
-@end
-
-*/
-
-class BDRahmen
+class Taktzeitdisplay : public Absolutzeitdisplay
 {
 protected:
-	GUIElementfenster* DasFenster = nullptr;
-	GUIFabrik* DieFabrik = nullptr;
-	Parameter* aufgeschalteter_Parameter = nullptr;
-	Parameter* rechtsgeklickter_Parameter = nullptr;
-	GUIElement* letztes_Bedienelement = nullptr;
+    int Starttick = 0;
+    // int Endtick = 1000;
+    int TicksProPixel = 10;
+  
+    int letzte_Markierung = 0;
+    Color Taktfarbe = GRAU;
+    Color Schlagfarbe = GRAU;
+    Taktleiste* MeineTaktleiste = nullptr;
+
+    Absolutzaehler* Millisekundeniterator;
+    Taktzaehler* Taktiterator;
+
+public:
+    Taktzeitdisplay();
+    virtual ~Taktzeitdisplay();
+    // void setze_Taktleiste(Taktleiste*);
+
+    virtual void zeichne_Taktstrich(Graphics*, int) = 0;
+    virtual void zeichne_Schlagstrich(Graphics*, int) = 0;
+
+    Color ermittle_Taktfarbe();
+    Color ermittle_Schlagfarbe();
+
+    void zeichnen(Graphics*);
+
+    void Iteratoren_erzeugen();
+    void Iteratoren_zerstoeren();
+    int  ermittle_Starttick();
+    void setze_Starttick(int);
+    int  ermittle_Stopptick();
+
+    int Tick_zu_Pixel(int t);
+    int Pixel_zu_Tick(int p);
+
+    void auf_Tick(int);
+    int  aktuelle_Taktzeit();
+    int  naechste_Taktzeit();
+    int  Schlaege_pro_Takt();
+    int  Ticks_pro_Schlag();
+    int  aktuelle_Taktnummer();
+    int  letzter_Taktwechsel();
+    void naechster_Takt();
 };
 
 /*
 
-@interface BDRahmen : Object
+#ifndef TAKTZEITFENSTER_H
+#define TAKTZEITFENSTER_H
+
+#include "Absolutzeitfenster.h"
+
+@class Taktleiste;
+
+@interface Taktzeitfenster : Absolutzeitfenster
 {
-    Colorierer <GUIElementfenster>* 	DasFenster;
-    GUIFabrik* 							DieFabrik;
-    Parameter*							aufgeschalteter_Parameter;
-    Parameter* 							rechtsgeklickter_Parameter;
-    GUIElement*							letztes_Bedienelement;
+    int Starttick;
+    int Endtick;
+    int TicksProPixel;
+    ColorObject* Taktfarbe;
+    ColorObject* Schlagfarbe;
+    Taktleiste* MeineTaktleiste;
 }
-- (id) init: (Colorierer <GUIElementfenster>*) win: (int) CmdOff;
-- (Parameter*) erster_Parameter;
-- (Parameter*) rechtsgeklickter_Parameter;
-- (GUIElement*) letztes_Bedienelement;
-- (GUIFabrik*) BDFabrik;
-- (void) OnLeftDown: (int) x: (int) y;
-- (void) OnLeftUp;
-- (BOOL) OnRightDown: (int) x: (int) y;
-- (void) OnMove: (int) x: (int) y: (POINT*) dp;
-- (void) OnWheel: (float) delta: (int) x: (int) y;
+- (id)init: (HDC)dc;
+-(COLORREF)ermittle_Taktfarbe;
+-(COLORREF)ermittle_Schlagfarbe;
+///- (int) Frame_zu_Pixel: (long long) f;
+///- (long long) Pixel_zu_Frame: (int) p;
+-(long long)Tick_zu_Frame: (int)t;
+-(int)Frame_zu_Tick: (long long)s;
+-(int)Msec_zu_Tick: (double)m;
+-(double)Tick_zu_Msec: (int)t;
+///- (long long) ermittle_Startframe;
+///- (long long) ermittle_Stoppframe;
+-(long long)quantisiere_Frameposition: (long long)ll;
+-(int)quantisiere_Tickposition: (int)t;
+-(void)Zeitleisten_neuzeichnen;
+-(void)zeichne_Taktstrich: (int)x;
+-(void)zeichne_Schlagstrich: (int)x;
+-(void)setze_Taktleiste: (Taktleiste*)m;
 @end
 
 */
 
-class Pseudopluginpanel
+class TickgetimtesFenster
 {
 public:
-    virtual int  ermittle_Parameteranzahl() = 0;
-    virtual int  ermittle_Zeilenanzahl() = 0;
-    virtual int  ermittle_alten_Wert(int n) = 0;
-    virtual void setze_neuen_Wert(int n, int x) = 0;
-    virtual void setze_Defaultwert(int n) = 0;
-};
-
-class VorlagePanel : public Zeichenfenster, public Pseudopluginpanel, public GUIElementfenster
-{
-protected:
-    BDRahmen* DerRahmen = nullptr;
-    Paramstruct p[128];
-    int idx;
+    //    virtual void aktualisieren(int, int) = 0;
 };
 
 /*
-
-#ifndef PANELVORLAGEN_H
-#define PANELVORLAGEN_H
-
-#include "../Grafik/Zeichenfenster.h"
-#include "../Grafik/Controls.h"
-#include "../Grafik/Colors.h"
-#include "../Plugins/BD-Rahmen.h"
-#include "../../C/Grafik/Farbwerte.h"
-#include "Dialogvorlagen.h"
-
-@protocol Pseudopluginpanel
-- (id) init;
-- (int) ermittle_Parameteranzahl;
-- (int) ermittle_Zeilenanzahl;
-- (int) ermittle_AlterWert: (int) n;
-- (void) setze_NeuerWert: (int) n: (int) x;
-- (void) setze_Defaultwert: (int) n;
+@protocol TickgetimtesFenster
+- (int)aktualisieren: (int)Position : (int)laueft_die_Wiedergabe;
 @end
-
-@interface VorlagePanel : Zeichenfenster <Pseudopluginpanel, GUIElementfenster>
-    {
-        BDRahmen* DerRahmen;
-        Param p[128];
-        int idx;
-    }
-- (const char*) ermittle_Tipptext: (int) i;
-- (int) ermittle_Maximalwert: (int) n;
-- (int) ermittle_Minimalwert: (int) n;
-- (const char*) ermittle_Name: (int) n;
-- (const char*) ermittle_Masseinheit: (int) n;
-- (int) ermittle_Nachkomma: (int) n;
-- (int) ermittle_Spezialflags: (int) n;
-- (void*) ermittle_Breakpointlink: (int) n;
-- (void) loesche_Breakpointlink: (int) n;
-- (void) setze_Breakpointlink: (int) n: (void*) v;
-- (void) Aufbau;
-- (void) zeichnen;
-- (void) anwenden: (BOOL) b;
-- (void) testen;
-- (void) OnLeftDown;
-- (void) OnLeftUp;
-- (void) OnMove;
-- (void) OnWheel: (float) delta: (int) x: (int) y;
-@end
-
-#define AbstandH 10
 
 */
 
-class Kommandant : public Display
+class SamplegetimtesFenster
 {
 public:
-	virtual void kommandiere(int p1, int p2, int p3, int p4) = 0;
+    //   virtual void aktualisieren(int, int) = 0;
 };
 
 /*
-
-@protocol Kommandant
-- (void) kommandiere: (int) p1: (int) p2: (int) p3: (int) p4;
+@protocol SamplegetimtesFenster
+- (int)aktualisieren: (long long*)Position : (int)laueft_die_Audiowiedergabe;
 @end
 
 */
 
-class VorlageDialogMitPanel : public Child_Window
-{
-protected:
-    VorlagePanel* Panel;
-    Kommandant* DerRufer;
-    int AnzahlParameter;
-    // ColorObject* Hintergrund;
-};
 
-/*
-
-@interface VorlageDialogMitPanel : Child_Window
-    {
-        VorlagePanel* Panel;
-        Display <Kommandant>* DerRufer;
-        int AnzahlParameter;
-        ColorObject* Hintergrund;
-    }
-- (id) init;
-- (id) initialisieren_und_verknuepfen: (Display <Kommandant>*) d;
-- (int) WindowStyle;
-- (int) Panelbreite;
-- (int) Panelhoehe;
-// - (int) plus_Panelbreite: (int) n;
-// - (int) plus_Panelhoehe: (int) n;
-- (void) StartSize: (SIZE*) s;
-// :M StartPos: ( -- x y ) 230 230 ;M
-- (void) On_Init;
-- (void) zeichnen;
-- (void) On_Paint;
-- (void) SetPanel: (VorlagePanel*) p;
-- (int) am_Anfang_sichtbar;
-- (void) zeigen;
-- (void) verstecken;
-- (void) anrufen;
-@end
-*/
-
-class Vorlage2WegeDialogMitPanel : public VorlageDialogMitPanel
-{
-protected:
-	ButtonControl* Button_1;
-	ButtonControl* Button_2;
-};
-
-/*
-@interface Vorlage2WegeDialogMitPanel : VorlageDialogMitPanel
-    {
-        ButtonControl* Button_1;
-        ButtonControl* Button_2;
-    }
-//- (id) init;
-//- (void) verknuepfen: (Window*) w;
-- (void) On_Init;
-- (int) wm_command: (HWND) h: (UINT) m: (WPARAM) w: (LPARAM) l;
-@end
-
-@interface Vorlage3WegeDialogMitPanel : VorlageDialogMitPanel
-    {
-        ButtonControl* Button_1;
-        ButtonControl* Button_2;
-        ButtonControl* Button_3;
-    }
-- (id) init;
-//- (void) verknuepfen: (Window*) w;
-- (void) On_Init;
-- (int) wm_command: (HWND) h: (UINT) m: (WPARAM) w: (LPARAM) l;
-@end
-
-*/
-
-class RemoteDialog
+class Achsenuebersetzer
 {
 public:
-    virtual int abfragen(int i) = 0;
-    virtual void anrufen() = 0;
-    virtual void anwenden(BOOL b) = 0;
+//    virtual int uebersetze_X(char*, int*) = 0;
+//    virtual int uebersetze_Y(char*, int*) = 0;
+
 };
+
+/*
+
+
+@protocol Achsenuebersetzer
+- (int)uebersetze_X: (char*)String : (int*)Wert;
+-(int)uebersetze_Y: (char*)String : (int*)Wert;
+@end
+*/
+
+class Mausbeantworter
+{
+};
+
+/*
+
+@protocol Mausbeantworter
+- (void)OnLeftDown: (HWND)hWnd : (POINT*)letzte_Mausposition;
+-(void)OnLeftUp: (HWND)hWnd : (POINT*)letzte_Mausposition;
+-(void)OnMove: (HWND)hWnd : (POINT*)letzte_Mausposition;
+-(int)OnRightDown: (HWND)hWnd : (POINT*)letzte_Mausposition;
+@end
+*/
 
 class TempoPanel : public VorlagePanel
 {
 protected:
-	int BPM;  
+	int BPM = 120000;  
+
+public:
 	void initialisieren(int Tempo) { BPM = Tempo; };
+
+    // aus 'Pseudopluginpanel' .......... 
+    virtual int  ermittle_Parameteranzahl() override;
+    virtual int  ermittle_Zeilenanzahl() override;
+    virtual int  ermittle_alten_Wert(int n) override;
+    virtual void setze_neuen_Wert(int n, int x) override;
+    virtual void setze_Defaultwert(int n) override;
 };
 
 class TempoDialog : public Vorlage2WegeDialogMitPanel, public RemoteDialog
 {
 protected:
     TempoPanel* DasTempoPanel;
+public:
+    TempoDialog()
+    {
+        DasTempoPanel = new TempoPanel();
+    }
+
+    virtual ~TempoDialog()
+    {
+        delete DasTempoPanel;
+    }
+    
+    void initialisieren(int t) { assert(DasTempoPanel); DasTempoPanel->initialisieren(t); }
+
+    // aus 'RemoteDialog' .......... 
+    virtual int abfragen(int) override;
+    virtual void anrufen() override;
+    virtual void anwenden(bool) override;
 };
-//- (void) initialisieren: (int) Tempo;
+
+class TimeSigPanel : public VorlagePanel
+{
+protected:
+    int Nominator = 4;
+    int Denominator = 2;
+
+public:
+    void initialisieren(int, int);
+
+    // aus 'Pseudopluginpanel' .......... 
+    virtual int  ermittle_Parameteranzahl() override;
+    virtual int  ermittle_Zeilenanzahl() override;
+    virtual int  ermittle_alten_Wert(int n) override;
+    virtual void setze_neuen_Wert(int n, int x) override;
+    virtual void setze_Defaultwert(int n) override;
+};
+
+class TimeSigDialog : public Vorlage2WegeDialogMitPanel, public RemoteDialog
+{
+protected:
+    TimeSigPanel* DasTimeSigPanel = nullptr;
+public:
+    void initialisieren_und_verknuepfen(Kommandant*);
+
+    // -(void)initialisieren : (int)nom : (int)den;
+
+    // aus 'RemoteDialog' .......... 
+    virtual int abfragen(int) override;
+    virtual void anrufen() override;
+    virtual void anwenden(bool) override;
+
+};
 
 /*
-
-@interface TimeSigPanel : VorlagePanel <Pseudopluginpanel>
-    {
-        int Nominator;
-        int Denominator;
-    }
-- (void) initialisieren: (int) nom: (int) den;
-@end
 
 @interface TimeSigDialog : Vorlage2WegeDialogMitPanel <RemoteDialog>
     {
         TimeSigPanel* DasTimeSigPanel;
     }
-- (void) initialisieren: (int) nom: (int) den;
 - (void) zeigen;
 @end
 
+*/
+
+class KeySigPanel : public VorlagePanel
+{
+protected:
+    int Wert;
+
+public:
+    void initialisieren(int);
+
+    // aus 'Pseudopluginpanel' .......... 
+    virtual int  ermittle_Parameteranzahl() override;
+    virtual int  ermittle_Zeilenanzahl() override;
+    virtual int  ermittle_alten_Wert(int n) override;
+    virtual void setze_neuen_Wert(int n, int x) override;
+    virtual void setze_Defaultwert(int n) override;
+};
+
+/*
+
 @interface KeySigPanel : VorlagePanel <Pseudopluginpanel>
     {
-        int Wert;
     }
 - (void) initialisieren: (int) w;
 @end

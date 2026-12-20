@@ -27,7 +27,6 @@ void Tickanzeige::planen()
 
 void Tickanzeige::zeichnen(Graphics* graphics)
 {
-
 	Tick = MeinListenfenster->Einfuegetick;
 	if (Tick != alter_Tick)
 	{
@@ -218,8 +217,6 @@ void Listenfenster::Display_anpassen(RECT* r)
 {
 	Display::neue_Grenzen(r);
 	this->positioniere_Display();
-	// this->bemesse_Subfenster();
-	// / [self positioniere_Subfenster];
 }
 
 void Listenfenster::planen()
@@ -239,7 +236,7 @@ void Listenfenster::zeichnen()
 
 void Listenfenster::Standardereignis_erzeugen()
 { 
-	Ereignis_einfuegen(Einfuegetick, 0x404090, TICKBASIS);
+	Ereignis_einfuegen(Einfuegetick, 0x403C90, TICKBASIS);
 	alle_Sequenzerfenster_neuzeichnen();
 }
 
@@ -290,12 +287,17 @@ void Listenfenster::OnLeftDown()
 {
 	if (Tickanzeigeviereck.innerhalb(letzte_Mausposition.x, letzte_Mausposition.y))
 	{
-		int x = (int)(letzte_Mausposition.x - Tickanzeigeviereck.Left());
+		int x = (int) (letzte_Mausposition.x - Tickanzeigeviereck.Left());
 		int y = (int) (letzte_Mausposition.y - Tickanzeigeviereck.Top());
 		DieTickanzeige->Maus_unten_links(x, y);
 		// InvalidateRect(HauptfensterHandle(), [DieTickanzeige ermittle_Grenzen], 0);
 		this->Paint();
 		return;
+	}
+
+	if (Displayviereck.innerhalb(letzte_Mausposition.x, letzte_Mausposition.y))
+	{
+		// MeinDisplay->Maus_unten_links(letzte_Mausposition.x - (int) Displayviereck.Left(), letzte_Mausposition.y - (int) Displayviereck.Top());
 	}
 
 	int w = MeineWerkzeuge->Maus_unten_links(letzte_Mausposition.x);
@@ -309,7 +311,45 @@ void Listenfenster::OnLeftDown()
 	}
 }
 
+void Listenfenster::OnRightDown()
+{
+	MeinDisplay->Maus_unten_rechts(getParentHandle(), letzte_Mausposition.x, letzte_Mausposition.y);
+}
+
 /*
+
+	-(void)OnLeftDown
+	{
+		if ([Displayviereck innerhalb : letzte_Mausposition.x : letzte_Mausposition.y])
+		{
+			[MeinDisplay OnLeftDown : letzte_Mausposition.x - [Displayviereck Left] : letzte_Mausposition.y - [Displayviereck Top]] ;
+			InvalidateRect(HauptfensterHandle(), [MeinDisplay ermittle_Grenzen], 0);
+		}
+		if ([Tickanzeigeviereck innerhalb : letzte_Mausposition.x : letzte_Mausposition.y])
+		{
+			[DieTickanzeige OnLeftDown : letzte_Mausposition.x - [Tickanzeigeviereck Left] : letzte_Mausposition.y - [Tickanzeigeviereck Top]] ;
+			InvalidateRect(HauptfensterHandle(), [DieTickanzeige ermittle_Grenzen], 0);
+		}
+		if ([Werkzeugviereck innerhalb : letzte_Mausposition.x : letzte_Mausposition.y])
+		{
+			[MeineWerkzeuge OnLeftDown : letzte_Mausposition.x - [Werkzeugviereck Left]] ;
+		}
+		if ([Typauswahlviereck innerhalb : letzte_Mausposition.x : letzte_Mausposition.y])
+		{
+			[DieTypauswahl OnLeftDown : letzte_Mausposition.x - [Typauswahlviereck Left]] ;
+		}
+		if ([Typfilterviereck innerhalb : letzte_Mausposition.x : letzte_Mausposition.y])
+		{
+			[DasTypfilter OnLeftDown : letzte_Mausposition.x - [Typauswahlviereck Left]] ;
+		}
+	};
+
+*/
+
+/*
+* 
+* 
+* 
 * 
 // Listenfenster.m
 
@@ -632,31 +672,8 @@ Listenfenster* DasListenfenster;
 	/- (void) einen_Eintrag_aufwaerts { [MeinDisplay einen_Eintrag_aufwaerts]; };
 	- (void) einen_Eintrag_abwaerts { [MeinDisplay einen_Eintrag_abwaerts]; };/
 	-(void)Positionsdarstellung_aktualisieren { [MeinAnimator Darstellung_aktualisieren : YES] ; };
-	-(void)OnLeftDown
-	{
-		if ([Displayviereck innerhalb : letzte_Mausposition.x : letzte_Mausposition.y])
-		{
-			[MeinDisplay OnLeftDown : letzte_Mausposition.x - [Displayviereck Left] : letzte_Mausposition.y - [Displayviereck Top]] ;
-			InvalidateRect(HauptfensterHandle(), [MeinDisplay ermittle_Grenzen], 0);
-		}
-		if ([Tickanzeigeviereck innerhalb : letzte_Mausposition.x : letzte_Mausposition.y])
-		{
-			[DieTickanzeige OnLeftDown : letzte_Mausposition.x - [Tickanzeigeviereck Left] : letzte_Mausposition.y - [Tickanzeigeviereck Top]] ;
-			InvalidateRect(HauptfensterHandle(), [DieTickanzeige ermittle_Grenzen], 0);
-		}
-		if ([Werkzeugviereck innerhalb : letzte_Mausposition.x : letzte_Mausposition.y])
-		{
-			[MeineWerkzeuge OnLeftDown : letzte_Mausposition.x - [Werkzeugviereck Left]] ;
-		}
-		if ([Typauswahlviereck innerhalb : letzte_Mausposition.x : letzte_Mausposition.y])
-		{
-			[DieTypauswahl OnLeftDown : letzte_Mausposition.x - [Typauswahlviereck Left]] ;
-		}
-		if ([Typfilterviereck innerhalb : letzte_Mausposition.x : letzte_Mausposition.y])
-		{
-			[DasTypfilter OnLeftDown : letzte_Mausposition.x - [Typauswahlviereck Left]] ;
-		}
-	};
+	*/
+	/*
 	-(void)OnLeftUp
 	{
 		if ([Displayviereck innerhalb : letzte_Mausposition.x : letzte_Mausposition.y])
